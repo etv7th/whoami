@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>你有常識嗎：古代官員薪資購買力比較</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --palace-red: #8B0000;
+            --palace-gold: #D4AF37;
+            --paper-white: #F4F1DE;
+            --ink-black: #1A1A1A;
+        }
+        body {
+            font-family: 'Noto Serif TC', serif;
+            background-color: var(--ink-black);
+            color: var(--ink-black);
+            background-image: url('https://www.transparenttextures.com/patterns/paper-fibers.png');
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        .chinese-title {
+            font-family: 'Ma Shan Zheng', cursive;
+        }
+        .bg-palace {
+            background-color: var(--paper-white);
+            border: 8px double var(--palace-red);
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--palace-red) 0%, #b30000 100%);
+            color: var(--palace-gold);
+            border: 2px solid var(--palace-gold);
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px var(--palace-gold);
+        }
+        .btn-secondary {
+            border: 1px solid var(--palace-red);
+            color: var(--palace-red);
+            transition: all 0.2s;
+        }
+        .btn-secondary:hover {
+            background: var(--palace-red);
+            color: white;
+        }
+        .stamp {
+            border: 3px solid #c0392b;
+            color: #c0392b;
+            font-weight: bold;
+            padding: 5px 10px;
+            border-radius: 4px;
+            transform: rotate(-15deg);
+            display: inline-block;
+            font-family: 'Ma Shan Zheng', cursive;
+        }
+        .rank-card {
+            background: rgba(255, 255, 255, 0.7);
+            border-left: 5px solid var(--palace-red);
+        }
+        .rank-table-row {
+            border-bottom: 1px solid rgba(139, 0, 0, 0.1);
+        }
+        .user-row {
+            background: rgba(212, 175, 55, 0.4) !important;
+            border: 2px solid var(--palace-red);
+            font-weight: bold;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+        .mode-btn-active {
+            background-color: var(--palace-red) !important;
+            color: white !important;
+            border-color: var(--palace-gold) !important;
+        }
+        .active-dynasty-btn {
+            background-color: var(--palace-red) !important;
+            color: white !important;
+        }
+        .history-note {
+            background: #fff9db;
+            border-left: 4px solid #fab005;
+            padding: 1rem;
+            margin-top: 2rem;
+            font-size: 0.875rem;
+            line-height: 1.6;
+            border-radius: 4px;
+        }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "@google/genai": "https://esm.sh/@google/genai@^1.39.0"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body>
+    <div id="app" class="w-full max-w-2xl bg-palace p-6 md:p-10 rounded-lg relative overflow-hidden my-4 md:my-8">
+        <!-- Decorative Corners -->
+        <div class="absolute top-0 left-0 w-16 h-16 border-t-4 border-l-4 border-palace-gold pointer-events-none"></div>
+        <div class="absolute top-0 right-0 w-16 h-16 border-t-4 border-r-4 border-palace-gold pointer-events-none"></div>
+        <div class="absolute bottom-0 left-0 w-16 h-16 border-b-4 border-l-4 border-palace-gold pointer-events-none"></div>
+        <div class="absolute bottom-0 right-0 w-16 h-16 border-b-4 border-r-4 border-palace-gold pointer-events-none"></div>
+
+        <header class="text-center mb-8">
+            <h1 class="chinese-title text-5xl md:text-6xl text-red-800 mb-2">你有常識嗎</h1>
+            <p class="text-lg text-gray-700 font-bold">—— 我能當幾品官？ ——</p>
+            <div id="live-silver-price" class="mt-2 text-xs font-bold text-gray-500">正在同步今日銀價...</div>
+        </header>
+
+        <!-- Input Section -->
+        <section id="input-section" class="space-y-6">
+            <div class="text-center mb-2">
+                <a href="https://www.instagram.com/etv7th/" target="_blank" class="text-xs bg-red-100 text-red-800 px-4 py-2 rounded-full font-bold hover:bg-red-200 transition-colors inline-block shadow-sm">
+                    七年級常識科 @etv7th 製作
+                </a>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-bold mb-2">現代月薪金額</label>
+                    <input type="number" id="salary" placeholder="請輸入金額" class="w-full p-3 border-2 border-red-800 rounded bg-white focus:outline-none focus:ring-2 focus:ring-yellow-600 text-center text-xl font-bold" value="30000">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold mb-2 text-center">選擇貨幣</label>
+                    <div class="flex justify-center gap-4">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="currency" value="TWD" class="hidden peer" checked>
+                            <div class="px-4 py-2 border-2 border-red-800 rounded peer-checked:bg-red-800 peer-checked:text-white transition-all font-bold">TWD</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="currency" value="HKD" class="hidden peer">
+                            <div class="px-4 py-2 border-2 border-red-800 rounded peer-checked:bg-red-800 peer-checked:text-white transition-all font-bold">HKD</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="currency" value="USD" class="hidden peer">
+                            <div class="px-4 py-2 border-2 border-red-800 rounded peer-checked:bg-red-800 peer-checked:text-white transition-all font-bold">USD</div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <label class="block text-sm font-bold text-center">選擇換算基準</label>
+                <div class="flex border-2 border-red-800 rounded-lg overflow-hidden">
+                    <button id="mode-silver" class="flex-1 py-3 font-bold transition-all mode-btn-active" data-mode="silver">
+                        🪨 銀價月薪<br><span class="text-xs font-normal">按當前銀價換算</span>
+                    </button>
+                    <button id="mode-rice" class="flex-1 py-3 font-bold transition-all bg-white text-red-800" data-mode="rice">
+                        🌾 購買力月薪<br><span class="text-xs font-normal">按食米量換算</span>
+                    </button>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-bold mb-4 text-center">選擇夢回朝代</label>
+                <div class="flex justify-center gap-4">
+                    <label class="cursor-pointer group">
+                        <input type="radio" name="dynasty" value="song" class="hidden peer" checked>
+                        <div class="px-6 py-2 border-2 border-red-800 rounded-full peer-checked:bg-red-800 peer-checked:text-white transition-all font-bold">大宋</div>
+                    </label>
+                    <label class="cursor-pointer group">
+                        <input type="radio" name="dynasty" value="ming" class="hidden peer">
+                        <div class="px-6 py-2 border-2 border-red-800 rounded-full peer-checked:bg-red-800 peer-checked:text-white transition-all font-bold">大明</div>
+                    </label>
+                    <label class="cursor-pointer group">
+                        <input type="radio" name="dynasty" value="qing" class="hidden peer">
+                        <div class="px-6 py-2 border-2 border-red-800 rounded-full peer-checked:bg-red-800 peer-checked:text-white transition-all font-bold">大清</div>
+                    </label>
+                </div>
+            </div>
+
+            <button id="calculate-btn" class="w-full btn-primary py-4 text-2xl font-bold chinese-title tracking-widest rounded shadow-lg">
+                我是幾品官？
+            </button>
+        </section>
+
+        <!-- Result Section -->
+        <section id="result-section" class="hidden mt-10 space-y-8 animate-fade">
+            <div class="text-center mb-2">
+                <a href="https://www.instagram.com/etv7th/" target="_blank" class="text-xs bg-red-800 text-white px-4 py-2 rounded-full font-bold hover:bg-red-900 transition-colors inline-block shadow-sm">
+                    七年級常識科 @etv7th 製作
+                </a>
+            </div>
+
+            <div class="space-y-2">
+                <p class="text-center text-xs font-bold text-gray-500">點擊切換朝代運算：</p>
+                <div class="flex flex-col sm:flex-row justify-center gap-2 mb-4">
+                    <button data-target="song" class="dynasty-switch-btn btn-secondary px-4 py-2 text-sm rounded-lg font-bold flex-1">大宋</button>
+                    <button data-target="ming" class="dynasty-switch-btn btn-secondary px-4 py-2 text-sm rounded-lg font-bold flex-1">大明</button>
+                    <button data-target="qing" class="dynasty-switch-btn btn-secondary px-4 py-2 text-sm rounded-lg font-bold flex-1">大清</button>
+                </div>
+            </div>
+
+            <div class="text-center relative">
+                <div id="result-rank-badge" class="stamp text-3xl mb-4">封誥在即</div>
+                <h2 id="result-rank-name" class="chinese-title text-4xl text-red-900 font-bold mb-2">九品芝麻官</h2>
+                <div class="flex items-center justify-center gap-2 mb-2">
+                   <p id="result-equivalent" class="text-gray-800 font-bold text-lg">你的現代俸祿相當於 ...</p>
+                   <span id="silver-icon" class="text-3xl">🥈</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="rank-card p-4 rounded shadow-sm">
+                    <p id="visual-label" class="text-sm font-bold text-gray-500 font-bold">🌾 當時可以購買的米量</p>
+                    <p id="rice-amount" class="text-2xl font-bold text-red-800">0 kg</p>
+                </div>
+                <div class="rank-card p-4 rounded shadow-sm">
+                    <p class="text-sm font-bold text-gray-500 font-bold">👨‍👩‍👧‍👦 可養活人數</p>
+                    <p id="people-fed" class="text-2xl font-bold text-red-800">0 人</p>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <label class="text-sm font-bold text-red-800">📋 分享訊息</label>
+                <textarea id="ig-text" class="w-full h-24 p-3 border-2 border-red-200 bg-white/80 rounded text-sm font-bold focus:outline-none focus:ring-1 focus:ring-red-500" readonly></textarea>
+                <button id="copy-text-btn" class="w-full bg-red-800 text-white py-2 rounded text-sm font-bold hover:bg-red-900 transition">一鍵複製結果</button>
+            </div>
+
+            <div class="mt-8">
+                <h3 class="chinese-title text-2xl text-center text-red-800 mb-4">📜 <span id="dynasty-table-title">朝代</span>官階全覽</h3>
+                <div class="overflow-x-auto border border-red-800 rounded bg-white/90">
+                    <table class="w-full text-xs md:text-sm text-left">
+                        <thead class="bg-red-800 text-white">
+                            <tr>
+                                <th class="p-2">品級</th>
+                                <th class="p-2">職稱</th>
+                                <th class="p-2">年俸(兩)</th>
+                                <th class="p-2" id="table-head-value">月薪 (USD)</th>
+                                <th class="p-2">可養人數</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rank-table-body">
+                            <!-- Rows injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 清代歷史冷知識說明區 -->
+            <div id="history-section-qing" class="hidden space-y-4">
+                <div class="history-note">
+                    <h4 class="font-bold text-amber-800 mb-2">💡 清代數據亮點與歷史冷知識</h4>
+                    <ol class="list-decimal ml-5 space-y-2">
+                        <li><strong>奇怪的六品官</strong>：為什麼六品通判收入比七品知縣還低？
+                            <ul class="list-disc ml-5 mt-1">
+                                <li><strong>歷史真相</strong>：因為知縣是「親民官」，直接負責徵稅和治理，責任重、開銷大，所以養廉銀給得特別多。通判是「佐官」（輔助職），責任較輕，養廉銀反而少。</li>
+                                <li>這在清代官場是常識：<strong class="text-red-700">「寧為七品實權令，不做六品閒通判」</strong>。</li>
+                            </ul>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="pt-8 flex flex-col items-center gap-4">
+                <button id="back-to-home-btn" class="px-10 py-3 border-2 border-red-800 text-red-800 rounded-full font-bold hover:bg-red-800 hover:text-white transition-all shadow-md">
+                    回到主頁重新測算
+                </button>
+            </div>
+        </section>
+
+        <footer class="mt-12 text-center text-xs text-gray-600 space-y-4 border-t border-red-100 pt-6">
+            <div class="flex justify-center">
+                <a href="https://www.instagram.com/etv7th/" target="_blank" class="bg-red-100 text-red-800 px-4 py-2 rounded-full font-bold hover:bg-red-200 transition-colors inline-block shadow-sm">
+                    追蹤 IG: @etv7th
+                </a>
+            </div>
+
+            <p class="font-bold">【數據免責聲明】</p>
+            <div class="text-left grid grid-cols-1 md:grid-cols-2 gap-2 max-w-lg mx-auto">
+                <p>● 銀兩重量：宋代 1兩 = 40g | 明清 1兩 = 37.3g (庫平兩)</p>
+                <p>● 匯率：1兩銀 = 2石米 (所有朝代統一)</p>
+                <p>● 米重量：1石米 = 70kg (實際容量轉重量中位數)</p>
+                <p id="disclaimer-silver-price">● 銀價計算：今日即時銀價運算</p>
+                <p>● 米價計算：USD $5/kg</p>
+            </div>
+            <p class="italic text-gray-400 mt-4 font-bold">* 歷史數據僅供參考娛樂，穿越請注意安全 *</p>
+        </footer>
+    </div>
+
+    <script type="module" src="index.tsx"></script>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
